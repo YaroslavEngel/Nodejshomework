@@ -1,11 +1,11 @@
-import type { RefreshSession } from './entity.js';
+import type { RefreshSession } from "./entity.js";
 
 export interface CreateRefreshSessionData {
-  userId: number;
-  tokenHash: string;
+	userId: number;
+	tokenHash: string;
 }
 
 export interface RefreshSessionRepository {
-  create(data: CreateRefreshSessionData): Promise<RefreshSession>;
-  deleteByTokenHash(tokenHash: string): Promise<RefreshSession | undefined>;
+	create(data: CreateRefreshSessionData): Promise<RefreshSession>;
+	deleteByTokenHash(tokenHash: string): Promise<RefreshSession | undefined>;
 }

@@ -1,5 +1,5 @@
 export interface RefreshSession {
-  id: number;
-  userId: number;
-  tokenHash: string;
+	id: number;
+	userId: number;
+	tokenHash: string;
 }

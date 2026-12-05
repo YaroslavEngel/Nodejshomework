@@ -1,12 +1,15 @@
-import { Router } from 'express';
-import type { createPostHandler } from '../handlers/post.js';
+import { Router } from "express";
+import { ROUTES } from "../../shared/constants/routes.js";
+import type { createPostHandler } from "../handlers/post.js";
 
-export const createPostRouter = (postHandler: ReturnType<typeof createPostHandler>) => {
-  const router = Router();
+export function createPostRouter(
+	postHandler: ReturnType<typeof createPostHandler>,
+) {
+	const router = Router();
 
-  router.get('/posts', postHandler.getPosts);
-  router.get('/posts/:id', postHandler.getPostById);
-  router.post('/posts', postHandler.createPost);
+	router.get(ROUTES.POSTS, postHandler.getPosts);
+	router.get(ROUTES.POST_BY_ID, postHandler.getPostById);
+	router.post(ROUTES.POSTS, postHandler.createPost);
 
-  return router;
-};
+	return router;
+}

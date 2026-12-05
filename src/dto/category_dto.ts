@@ -1,3 +1,3 @@
 export interface CreateCategoryDto {
-  name: string;
+	name: string;
 }

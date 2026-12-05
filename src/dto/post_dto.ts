@@ -1,11 +1,11 @@
 export interface CreatePostDto {
-  title: string;
-  content: string;
-  categoryId: number;
-  authorId: number; 
+	title: string;
+	content: string;
+	categoryId: number;
+	authorId: number;
 }
 
 export interface GetPostsQueryDto {
-  category?: string;
-  take?: string;
+	category?: string;
+	take?: string;
 }

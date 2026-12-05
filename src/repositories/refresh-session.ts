@@ -1,31 +1,35 @@
-import type { db as prismaDb } from '../prisma/db.js';
-import type { RefreshSession } from '../domain/refresh-session/entity.js';
+import type { RefreshSession } from "../domain/refresh-session/entity.js";
 import type {
-  CreateRefreshSessionData,
-  RefreshSessionRepository,
-} from '../domain/refresh-session/repository.js';
+	CreateRefreshSessionData,
+	RefreshSessionRepository,
+} from "../domain/refresh-session/repository.js";
+import type { Db } from "../prisma/db.js";
 
-type Db = typeof prismaDb;
+export const createRefreshSessionRepository = (
+	db: Db,
+): RefreshSessionRepository => {
+	const create = async (
+		data: CreateRefreshSessionData,
+	): Promise<RefreshSession> => {
+		const row = await db.orm.public.RefreshSession.create({
+			tokenHash: data.tokenHash,
+			userId: data.userId,
+		});
 
-export const createRefreshSessionRepository = (db: Db): RefreshSessionRepository => {
-  const create = async (data: CreateRefreshSessionData): Promise<RefreshSession> => {
-    const row = await db.orm.public.RefreshSession.create({
-      tokenHash: data.tokenHash,
-      userId: data.userId,
-    });
+		return { id: row.id, userId: row.userId, tokenHash: row.tokenHash };
+	};
 
-    return { id: row.id, userId: row.userId, tokenHash: row.tokenHash };
-  };
+	const deleteByTokenHash = async (
+		tokenHash: string,
+	): Promise<RefreshSession | undefined> => {
+		const row = await db.orm.public.RefreshSession.where({
+			tokenHash,
+		}).delete();
 
-  const deleteByTokenHash = async (
-    tokenHash: string,
-  ): Promise<RefreshSession | undefined> => {
-    const row = await db.orm.public.RefreshSession.where({ tokenHash }).delete();
+		return row
+			? { id: row.id, userId: row.userId, tokenHash: row.tokenHash }
+			: undefined;
+	};
 
-    return row
-      ? { id: row.id, userId: row.userId, tokenHash: row.tokenHash }
-      : undefined;
-  };
-
-  return { create, deleteByTokenHash };
+	return { create, deleteByTokenHash };
 };

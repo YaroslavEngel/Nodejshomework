@@ -1,14 +1,15 @@
-import { Router } from 'express';
-import type { createCategoryHandler } from '../handlers/category.js';
+import { Router } from "express";
+import { ROUTES } from "../../shared/constants/routes.js";
+import type { createCategoryHandler } from "../handlers/category.js";
 
-export const createCategoryRouter = (
-  categoryHandler: ReturnType<typeof createCategoryHandler>,
-) => {
-  const router = Router();
+export function createCategoryRouter(
+	categoryHandler: ReturnType<typeof createCategoryHandler>,
+) {
+	const router = Router();
 
-  router.get('/categories', categoryHandler.getCategories);
-  router.get('/categories/:id', categoryHandler.getCategoryById);
-  router.post('/categories', categoryHandler.createCategory);
+	router.get(ROUTES.CATEGORIES, categoryHandler.getCategories);
+	router.get(ROUTES.CATEGORY_BY_ID, categoryHandler.getCategoryById);
+	router.post(ROUTES.CATEGORIES, categoryHandler.createCategory);
 
-  return router;
-};
+	return router;
+}
