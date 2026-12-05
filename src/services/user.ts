@@ -76,5 +76,20 @@ export const createUserService = (
         tokenSign.hashRefreshToken(refreshToken),
       );
     },
+    async getMe(accessToken) {
+      const userId = tokenSign.verifyAccessToken(accessToken);
+
+      if (userId === undefined) {
+        throw new UnauthorizedError('Invalid access token');
+      }
+
+      const user = await repository.getById(userId);
+
+      if (!user) {
+        throw new UnauthorizedError('Invalid access token');
+      }
+
+      return { id: user.id, email: user.email };
+    },
   };
 };

@@ -8,6 +8,7 @@ export interface PasswordHasher {
 
 export interface TokenSign {
   signAccessToken(userId: number): string;
+  verifyAccessToken(token: string): number | undefined;
   signRefreshToken(userId: number): string;
   verifyRefreshToken(token: string): boolean;
   hashRefreshToken(token: string): string;
@@ -24,4 +25,5 @@ export interface UserService {
   login(input: LoginDto): Promise<AuthResult>;
   refresh(refreshToken: string): Promise<AuthResult>;
   logout(refreshToken: string): Promise<void>;
+  getMe(accessToken: string): Promise<PublicUser>;
 }

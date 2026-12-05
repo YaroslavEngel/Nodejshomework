@@ -10,6 +10,7 @@ export const createUserRouter = (
   router.post('/auth/login', userHandler.login);
   router.post('/auth/refresh', userHandler.refresh);
   router.post('/auth/logout', userHandler.logout);
+  router.get('/auth/me', userHandler.me);
 
   return router;
 };

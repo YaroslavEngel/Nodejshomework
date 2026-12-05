@@ -43,7 +43,22 @@ const passwordHasher: PasswordHasher = {
 const tokenSign: TokenSign = {
   signAccessToken: (userId) =>
     jwt.sign({ sub: String(userId) }, jwtSecret, { expiresIn: '1h' }),
+  
+  verifyAccessToken: (token) => {
+    try {
+      const payload = jwt.verify(token, jwtSecret);
 
+      if (typeof payload === 'string' || typeof payload.sub !== 'string') {
+        return undefined;
+      }
+
+      const userId = Number(payload.sub);
+      return Number.isInteger(userId) ? userId : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  
   signRefreshToken: (userId) =>
     jwt.sign({ sub: String(userId) }, jwtSecret, {
       expiresIn: '7d',

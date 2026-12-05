@@ -126,6 +126,25 @@ export const createUserHandler = (userService: UserService) => {
 
     return res.status(200).json({ message: 'Logged out' });
   };
+  
+  const me = async (req: Request, res: Response): Promise<Response> => {
+    const token = req.cookies?.accessToken;
 
-  return { register, login, refresh, logout };
+    if (typeof token !== 'string' || !token) {
+      return res.status(401).json({ message: 'Not authenticated' });
+    }
+
+    try {
+      const user = await userService.getMe(token);
+      return res.status(200).json(user);
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        return res.status(401).json({ message: error.message });
+      }
+
+      throw error;
+    }
+  };
+
+  return { register, login, refresh, logout, me };
 };
