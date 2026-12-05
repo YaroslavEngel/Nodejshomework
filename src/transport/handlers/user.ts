@@ -1,9 +1,28 @@
-import type { Request, Response } from 'express';
+import type { Request, Response, CookieOptions } from 'express';
 import type { UserService } from '../../services/user.types.js';
 import type { RegisterDto, LoginDto } from '../../dto/user_dto.js';
 import { ConflictError, UnauthorizedError } from '../../domain/errors.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const ACCESS_MAX_AGE = 60 * 60 * 1000;
+const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+};
+
+const setAuthCookies = (res: Response, accessToken: string, refreshToken: string) => {
+  res.cookie('accessToken', accessToken, { ...cookieOptions, maxAge: ACCESS_MAX_AGE });
+  res.cookie('refreshToken', refreshToken, { ...cookieOptions, maxAge: REFRESH_MAX_AGE });
+};
+
+const clearAuthCookies = (res: Response) => {
+  res.clearCookie('accessToken', cookieOptions);
+  res.clearCookie('refreshToken', cookieOptions);
+};
 
 export const createUserHandler = (userService: UserService) => {
   const register = async (
@@ -57,14 +76,12 @@ export const createUserHandler = (userService: UserService) => {
     }
 
     try {
-      const { user, accessToken } = await userService.login({ email, password });
-
-      res.cookie('accessToken', accessToken, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 60 * 60 * 1000,
+      const { user, accessToken, refreshToken } = await userService.login({
+        email,
+        password,
       });
+
+      setAuthCookies(res, accessToken, refreshToken);
 
       return res.status(200).json(user);
     } catch (error) {
@@ -76,5 +93,39 @@ export const createUserHandler = (userService: UserService) => {
     }
   };
 
-  return { register, login };
+  const refresh = async (req: Request, res: Response): Promise<Response> => {
+    const token = req.cookies?.refreshToken;
+
+    if (typeof token !== 'string' || !token) {
+      return res.status(401).json({ message: 'Refresh token is missing' });
+    }
+
+    try {
+      const { user, accessToken, refreshToken } = await userService.refresh(token);
+
+      setAuthCookies(res, accessToken, refreshToken);
+
+      return res.status(200).json(user);
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        return res.status(401).json({ message: error.message });
+      }
+
+      throw error;
+    }
+  };
+
+  const logout = async (req: Request, res: Response): Promise<Response> => {
+    const token = req.cookies?.refreshToken;
+
+    if (typeof token === 'string' && token) {
+      await userService.logout(token);
+    }
+
+    clearAuthCookies(res);
+
+    return res.status(200).json({ message: 'Logged out' });
+  };
+
+  return { register, login, refresh, logout };
 };

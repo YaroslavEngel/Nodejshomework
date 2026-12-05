@@ -1,13 +1,16 @@
 import 'dotenv/config';
+import { createHash, randomUUID } from 'node:crypto';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
-import cors from 'cors';
 import { db } from './prisma/db.js';
 import { createPostRepository } from './repositories/post.js';
 import { createCategoryRepository } from './repositories/category.js';
 import { createUserRepository } from './repositories/user.js';
+import { createRefreshSessionRepository } from './repositories/refresh-session.js';
 import { createPostService } from './services/post.js';
 import { createCategoryService } from './services/category.js';
 import { createUserService } from './services/user.js';
@@ -27,9 +30,10 @@ const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
   throw new Error('JWT_SECRET is not set in .env');
 }
-app.use(cors({ origin: 'http://localhost:5173' }));
 
+app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 const passwordHasher: PasswordHasher = {
   hash: (password) => argon2.hash(password),
@@ -39,15 +43,38 @@ const passwordHasher: PasswordHasher = {
 const tokenSign: TokenSign = {
   signAccessToken: (userId) =>
     jwt.sign({ sub: String(userId) }, jwtSecret, { expiresIn: '1h' }),
+
+  signRefreshToken: (userId) =>
+    jwt.sign({ sub: String(userId) }, jwtSecret, {
+      expiresIn: '7d',
+      jwtid: randomUUID(),
+    }),
+
+  verifyRefreshToken: (token) => {
+    try {
+      jwt.verify(token, jwtSecret);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  hashRefreshToken: (token) => createHash('sha256').update(token).digest('hex'),
 };
 
 const postRepository = createPostRepository(db);
 const categoryRepository = createCategoryRepository(db);
 const userRepository = createUserRepository(db);
+const refreshSessionRepository = createRefreshSessionRepository(db);
 
 const postService = createPostService(postRepository, categoryRepository, userRepository);
 const categoryService = createCategoryService(categoryRepository);
-const userService = createUserService(userRepository, passwordHasher, tokenSign);
+const userService = createUserService(
+  userRepository,
+  refreshSessionRepository,
+  passwordHasher,
+  tokenSign,
+);
 
 const postHandler = createPostHandler(postService);
 const categoryHandler = createCategoryHandler(categoryService);

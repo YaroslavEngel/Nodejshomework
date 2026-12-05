@@ -8,6 +8,8 @@ export const createUserRouter = (
 
   router.post('/auth/register', userHandler.register);
   router.post('/auth/login', userHandler.login);
+  router.post('/auth/refresh', userHandler.refresh);
+  router.post('/auth/logout', userHandler.logout);
 
   return router;
 };
