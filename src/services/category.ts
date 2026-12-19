@@ -1,5 +1,5 @@
 import type { CategoryRepository } from "../domain/category/repository.js";
-import { ConflictError, NotFoundError } from "../domain/errors.js";
+import { ConflictError, NotFoundError } from "../shared/error.js";
 import type { CategoryService } from "./category.types.js";
 
 export const createCategoryService = (

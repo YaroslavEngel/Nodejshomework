@@ -1,6 +1,6 @@
 import type { Category } from "../domain/category/entity.js";
-import type { ConflictError, NotFoundError } from "../domain/errors.js";
 import type { CreateCategoryDto } from "../dto/category_dto.js";
+import type { ConflictError, NotFoundError } from "../shared/error.js";
 
 export interface CategoryService {
 	getCategories(): Promise<Category[]>;

@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { TokenService } from "../../lib/token.js";
+import { UnauthorizedError } from "../../shared/error.js";
 import { readAccessToken } from "../cookies/auth-cookie.js";
 
 export function createRequireAuth(tokens: TokenService) {
@@ -7,14 +8,14 @@ export function createRequireAuth(tokens: TokenService) {
 		const token = readAccessToken(req);
 
 		if (!token) {
-			res.status(401).json({ message: "Not authenticated" });
+			next(new UnauthorizedError("Not authenticated"));
 			return;
 		}
 
 		const userId = tokens.verifyAccessToken(token);
 
 		if (userId === undefined) {
-			res.status(401).json({ message: "Invalid access token" });
+			next(new UnauthorizedError("Invalid access token"));
 			return;
 		}
 

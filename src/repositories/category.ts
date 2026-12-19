@@ -1,8 +1,8 @@
 import type { Category } from "../domain/category/entity.js";
 import type { CategoryRepository } from "../domain/category/repository.js";
-import { ConflictError } from "../domain/errors.js";
 import type { CreateCategoryDto } from "../dto/category_dto.js";
 import type { Db } from "../prisma/db.js";
+import { ConflictError } from "../shared/error.js";
 
 export const createCategoryRepository = (db: Db): CategoryRepository => {
 	const getAll = async (): Promise<Category[]> => {

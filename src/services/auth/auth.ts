@@ -1,5 +1,5 @@
-import { UnauthorizedError } from "../../domain/errors.js";
 import type { PublicUser, User } from "../../domain/user/entity.js";
+import { UnauthorizedError } from "../../shared/error.js";
 import type { AuthDeps, AuthResult, AuthService } from "./auth.types.js";
 
 export function createAuthService(deps: AuthDeps): AuthService {

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { ConflictError, UnauthorizedError } from "../../domain/errors.js";
 import type { LoginDto, RegisterDto } from "../../dto/user_dto.js";
 import type { AuthService } from "../../services/auth/auth.types.js";
+import { UnauthorizedError, ValidationError } from "../../shared/error.js";
 import {
 	clearAuthCookies,
 	readRefreshToken,
@@ -27,19 +27,12 @@ export function createAuthHandlers(auth: AuthService) {
 		}
 
 		if (errors.length > 0) {
-			return res.status(422).json({ message: "Validation error", errors });
+			throw new ValidationError(errors);
 		}
 
-		try {
-			const user = await auth.register({ email, password });
-			return res.status(201).json(user);
-		} catch (error) {
-			if (error instanceof ConflictError) {
-				return res.status(409).json({ message: error.message });
-			}
+		const user = await auth.register({ email, password });
 
-			throw error;
-		}
+		return res.status(201).json(user);
 	};
 
 	const login = async (
@@ -58,42 +51,26 @@ export function createAuthHandlers(auth: AuthService) {
 		}
 
 		if (errors.length > 0) {
-			return res.status(422).json({ message: "Validation error", errors });
+			throw new ValidationError(errors);
 		}
 
-		try {
-			const { user, ...tokens } = await auth.login({ email, password });
-			setAuthCookies(res, tokens);
+		const { user, ...tokens } = await auth.login({ email, password });
+		setAuthCookies(res, tokens);
 
-			return res.status(200).json(user);
-		} catch (error) {
-			if (error instanceof UnauthorizedError) {
-				return res.status(401).json({ message: error.message });
-			}
-
-			throw error;
-		}
+		return res.status(200).json(user);
 	};
 
 	const refresh = async (req: Request, res: Response): Promise<Response> => {
 		const token = readRefreshToken(req);
 
 		if (!token) {
-			return res.status(401).json({ message: "Refresh token is missing" });
+			throw new UnauthorizedError("Refresh token is missing");
 		}
 
-		try {
-			const { user, ...tokens } = await auth.refresh(token);
-			setAuthCookies(res, tokens);
+		const { user, ...tokens } = await auth.refresh(token);
+		setAuthCookies(res, tokens);
 
-			return res.status(200).json(user);
-		} catch (error) {
-			if (error instanceof UnauthorizedError) {
-				return res.status(401).json({ message: error.message });
-			}
-
-			throw error;
-		}
+		return res.status(200).json(user);
 	};
 
 	const logout = async (req: Request, res: Response): Promise<Response> => {
@@ -112,19 +89,12 @@ export function createAuthHandlers(auth: AuthService) {
 		const userId = res.locals.userId;
 
 		if (userId === undefined) {
-			return res.status(401).json({ message: "Not authenticated" });
+			throw new UnauthorizedError("Not authenticated");
 		}
 
-		try {
-			const user = await auth.getMe(userId);
-			return res.status(200).json(user);
-		} catch (error) {
-			if (error instanceof UnauthorizedError) {
-				return res.status(401).json({ message: error.message });
-			}
+		const user = await auth.getMe(userId);
 
-			throw error;
-		}
+		return res.status(200).json(user);
 	};
 
 	return { register, login, refresh, logout, me };

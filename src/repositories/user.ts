@@ -1,10 +1,10 @@
-import { ConflictError } from "../domain/errors.js";
 import type { User } from "../domain/user/entity.js";
 import type {
 	CreateUserData,
 	UserRepository,
 } from "../domain/user/repository.js";
 import type { Db } from "../prisma/db.js";
+import { ConflictError } from "../shared/error.js";
 
 const toUser = (row: {
 	id: number;

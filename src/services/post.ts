@@ -1,7 +1,7 @@
 import type { CategoryRepository } from "../domain/category/repository.js";
-import { NotFoundError } from "../domain/errors.js";
 import type { PostRepository } from "../domain/post/repository.js";
 import type { UserRepository } from "../domain/user/repository.js";
+import { NotFoundError } from "../shared/error.js";
 import type { PostService } from "./post.types.js";
 
 export const createPostService = (
